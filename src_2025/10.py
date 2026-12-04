@@ -72,36 +72,34 @@ for line in input_str.splitlines():
     # Process the matrix with the Gaussian algorithm, and
     # identify the independent (free) variables
     free_variables = []
-    A_diag = []
+    A_diag_row_idxs = []
+    A_diag_col_idxs = []
     for j in range(len(buttons)):
-        diag_idx = j - len(free_variables)
         # search for first nonzero column entry starting from the diagonal
         found = -1
-        for i in range(diag_idx, len(joltage)):
-            if A[i,j] != 0:
+        for i in range(len(joltage)):
+            if i not in A_diag_row_idxs and A[i,j] != 0:
                 found = i
                 break
         if found < 0:
-            # if there is no nonzero element after the diagonal,
+            # if there is no nonzero element in a row not yet taken,
             # this variable is an independent variable.
             free_variables.append(j)
         else:
-            # else switch the j-th and found-th row
-            # and eliminate all other column entries (except
-            # the j-th) using the j-th column entry
-            if found != diag_idx:
-                A[[diag_idx,found]] = A[[found,diag_idx]]
+            # else save the index of this element and eliminate all
+            # other column entries using this element
+            A_diag_row_idxs.append(found)
+            A_diag_col_idxs.append(j)
             for i in range(len(joltage)):
-                if i != diag_idx and A[i,j] != 0:
-                    kgv = lcm(A[diag_idx,j], A[i, j])
-                    A[i,:] = kgv // A[i,j] * A[i,:] - kgv // A[diag_idx,j] * A[diag_idx, :]
-            A_diag.append((diag_idx,j))
+                if i != found and A[i,j] != 0:
+                    kgv = lcm(A[found,j], A[i, j])
+                    A[i,:] = kgv // A[i,j] * A[i,:] - kgv // A[found,j] * A[found, :]
     # Now, only the diagonal of dependent variables and the
     # columns of the free variables are needed.
-    A_diag = np.array([A[i,j] for i,j in A_diag])
+    A_diag = A[A_diag_row_idxs, A_diag_col_idxs]
     free_variables = np.array(free_variables, dtype=int)
-    A_free = A[:len(A_diag), free_variables]
-    rhs = A[:len(A_diag),-1]
+    A_free = A[A_diag_row_idxs][:, free_variables]
+    rhs = A[A_diag_row_idxs,-1]
     max_values = max_values[free_variables]
     # The increments are the steps that any free
     # variable needs to change to get from one consistent

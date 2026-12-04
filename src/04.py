@@ -1,60 +1,40 @@
 from utils.api import get_input
-from time import time
 
 input_str = get_input(4)
-# input_str = """..@@.@@@@.
-# @@@.@.@.@@
-# @@@@@.@.@@
-# @.@@@@..@.
-# @@.@@@@.@@
-# .@@@@@@@.@
-# .@.@.@.@@@
-# @.@@@.@@@@
-# .@@@@@@@@.
-# @.@.@@@.@.
-# """
+# input_str = '''rgbrgbrgbr
+# ?rv
+# o??v???y
+# ??bg?v??
+# ??b?????
+# ???'''
 
 # WRITE YOUR SOLUTION HERE
 
-def find_removables(grid_set : set[complex]) -> list[complex]:
-    out = []
-    for coordinate in grid_set:
-        # count adjacent paper rolls (@)
-        adjacent_rolls = 0
-        for dz in [-1,1,1j,-1j,1+1j,1-1j,-1+1j,-1-1j]:
-            if coordinate + dz in grid_set:
-                adjacent_rolls += 1
-        if adjacent_rolls < 4:
-            out += [coordinate]
-    return out
+def find_minimal_instruction_length(instruction: str) -> int:
+    length = 1
+    while True:
+        minimal_instruction = {}
+        success = True
+        for idx, c in enumerate(instruction):
+            if c != '?':
+                if idx % length in minimal_instruction:
+                    if minimal_instruction[idx % length] != c:
+                        success = False
+                        length += 1
+                        break
+                else:
+                    minimal_instruction[idx % length] = c
+        if success:
+            return length
 
-# part 1
-tic = time()
-# parse input into set containining the coordinates of paper rolls (@)
-grid_set = set()
-for row_idx, row in enumerate(input_str.splitlines()):
-    for col_idx, item in enumerate(row):
-        if item == '@':
-            grid_set.add(row_idx+col_idx*1j)
-out = len(find_removables(grid_set))
-toc = time()
-print(f'{toc-tic:.6f} secs: {out}')
-
-# part 2
-tic = time()
-# parse input into set containining the coordinates of paper rolls (@)
-grid_set = set()
-for row_idx, row in enumerate(input_str.splitlines()):
-    for col_idx, item in enumerate(row):
-        if item == '@':
-            grid_set.add(row_idx+col_idx*1j)
+instructions = input_str.splitlines()
 out = 0
-while True:
-    removables = find_removables(grid_set)
-    if removables == []:
-        break
-    for coordinate in removables:
-        grid_set.remove(coordinate)
-    out += len(removables)
-toc = time()
-print(f'{toc-tic:.6f} secs: {out}')
+for instruction in instructions:
+    out += find_minimal_instruction_length(instruction)
+
+print(f'Necessary length of instructions: {out}')
+
+instruction = input_str.replace('\n', '')
+out = find_minimal_instruction_length(instruction)
+
+print(f'Necessary length of instruction: {out}')
