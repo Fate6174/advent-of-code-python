@@ -6,6 +6,7 @@ input_str = get_input(5)
 # WRITE YOUR SOLUTION HERE
 
 def process(n: int, cmd: str):
+    cmd = cmd[1:-1]
     if cmd[0] == '*':
         new_n = n * int(cmd[1:])
     elif cmd[0] == '/':
@@ -26,24 +27,22 @@ def process(n: int, cmd: str):
 
 states = {0}
 for _ in range(3):
-    new_states: list[set[int]] = []
+    new_states: set[int] = set()
     for cmd in input_str.split():
-        cmd = cmd[1:-1]
-        new_states.append({process(state, cmd) for state in states})
-    states = states.union(*new_states)
+        new_states = new_states.union({process(state, cmd) for state in states})
+    states = states.union(new_states)
 
 out = sum(states)
 print(f'Sum of achievable numbers: {out}')
 
 states = {0}
 while True:
-    new_states: list[set[int]] = []
+    new_states: set[int] = set()
     for cmd in input_str.split():
-        cmd = cmd[1:-1]
-        new_states.append({process(state, cmd) for state in states})
-    if all(states.issuperset(s) for s in new_states):
+        new_states = new_states.union({process(state, cmd) for state in states})
+    if states.issuperset(new_states):
         break
-    states = states.union(*new_states)
+    states = states.union(new_states)
 
 out = sum(states)
 print(f'Sum of achievable numbers: {out}')
