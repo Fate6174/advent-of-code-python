@@ -7,5 +7,6 @@ Problems list:
 - [Day 3: Foggy Forest](https://github.com/Fate6174/advent-of-code-2024/blob/main/src/03.py)
 - [Day 4: Perilous Pier](https://github.com/Fate6174/advent-of-code-2024/blob/main/src/04.py)
 - [Day 5: Rhythmic Factory](https://github.com/Fate6174/advent-of-code-2024/blob/main/src/05.py)
+- [Day 6: Obscured Airfield](https://github.com/Fate6174/advent-of-code-2024/blob/main/src/06.py)
 
 Created via: [advent-of-code-setup](https://github.com/tomfran/advent-of-code-setup)
