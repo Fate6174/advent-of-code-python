@@ -19,7 +19,7 @@ length = int(length)
 # naive for part 1
 idx = 0
 s = seed
-while len(s) < int(start) + int(length):
+while len(s) < start + length:
     s = s + s[idx:2*idx+1][::-1]
     idx += 1
 
